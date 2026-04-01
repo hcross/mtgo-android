@@ -1,0 +1,19 @@
+# VM disk images (too large for git)
+*.qcow2
+*.iso
+
+# Wine prefix
+.wine/
+.mtgo/
+
+# Logs
+*.log
+
+# MTGO binaries
+MTGO.exe
+MTGO.exe.bak
+*.dll
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,50 @@
+#cloud-config
+hostname: mtgo-vm
+manage_etc_hosts: true
+
+users:
+  - name: user
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: mtgo
+    ssh_authorized_keys:
+      - ssh-ed25519 PLACEHOLDER_KEY
+
+package_update: true
+
+packages:
+  - docker.io
+  - docker-compose
+  - openssh-server
+  - x11vnc
+  - xvfb
+  - xfce4
+  - xfce4-terminal
+  - dbus-x11
+  - wget
+  - curl
+
+runcmd:
+  # Enable and start Docker
+  - systemctl enable docker
+  - systemctl start docker
+  - usermod -aG docker user
+
+  # Expose Docker daemon on TCP for remote access
+  - mkdir -p /etc/systemd/system/docker.service.d
+  - |
+    cat > /etc/systemd/system/docker.service.d/override.conf << EOF
+    [Service]
+    ExecStart=
+    ExecStart=/usr/bin/dockerd -H fd:// -H tcp://0.0.0.0:2375
+    EOF
+  - systemctl daemon-reload
+  - systemctl restart docker
+
+  # Expand disk partition to use full 10 GB
+  - growpart /dev/vda 1 || true
+  - resize2fs /dev/vda1 || true
+
+  # Pre-pull the MTGO Docker image
+  - docker pull panard/mtgo
